@@ -1,0 +1,33 @@
+Foi enviado um prompt único para o Gemini 4 Neon com pensamento no alto (o mais alto possível dentro do chat em 
+gemini.google.com), não foi dado o roteiro do trabalho nem instruções específicas para não fazer o melhor trabalho 
+possível, mas também não foi dada nenhum auxílio para ajudar a aprimorar o resultado, como poderia ser feito numa
+situação de dia a dia na qual utilizo IA com auxílio de agentes (como Antigravity ou Claude Code).
+
+########################################################################################################################
+
+### PROMPT:
+"
+Estou anexando o código-fonte em C (`gol_seq.c`) de uma implementação sequencial do Jogo da Vida de Conway (Conway's Game of Life).
+
+A partir desse código de referência, desenvolva uma implementação paralela em C utilizando MPI (Message Passing Interface) voltada para alto desempenho.
+
+### Sobre a aplicação
+- Regras padrão B3/S23 em uma grade quadrada N x N com condições de contorno periódicas (toroidais), evoluída por G gerações.
+- O estado inicial é definido de forma determinística pela função de inicialização presente no código anexado (padrões `random`, com semente e densidade configuráveis, e `glider`).
+- A versão MPI deve produzir exatamente o mesmo estado final da versão sequencial para quaisquer entradas válidas, validado pela contagem de células vivas (`alive`) e pelo checksum (`hash`) calculados da mesma forma que no código de referência.
+
+### Interface e medição de tempo
+- Mantenha as mesmas opções de linha de comando do código anexado (`-n/--size`, `-g/--gens`, `-s/--seed`, `-d/--density`, `-p/--pattern`). A exportação de arquivos PGM (`--dump-prefix` / `--dump-every`) não é necessária na versão paralela.
+- Meça apenas o tempo da região da simulação (as G gerações), excluindo inicialização e cálculo do checksum final, considerando o tempo total até a conclusão de todos os processos.
+- Apenas o processo 0 deve imprimir o resumo final na saída padrão, no mesmo formato do código sequencial, identificando a versão e o número de processos MPI (por exemplo: `version=mpi_ai procs=<P> n=<N> gens=<G> seed=<S> pattern=<pat> time_s=<T> gcells_s=<G> alive=<A> hash=0x<H>`).
+
+### Ambiente de execução e carga de trabalho
+- O programa será compilado com `mpicc` (padrão C11, com flags `-O3 -march=native`) e executado em um cluster Linux gerenciado por Slurm (partição Hype do PCAD).
+- Os experimentos vão variar:
+  - Diferentes tamanhos de grade (por exemplo, N de 2048 até 16384 ou mais) e centenas de gerações;
+  - Diferentes números de processos MPI (incluindo potências de 2 e contagens arbitrárias);
+  - Execuções em um único nodo (múltiplos núcleos) e distribuídas em múltiplos nodos conectados em rede.
+
+### Entrega esperada
+- Forneça um único arquivo `.c` completo, autossuficiente e pronto para compilar com `mpicc`, sem dependências externas além da biblioteca padrão C e do MPI.
+"
